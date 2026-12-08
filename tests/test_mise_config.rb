@@ -2,6 +2,7 @@
 
 require 'minitest/autorun'
 require 'open3'
+require 'json'
 
 class MiseConfigTest < Minitest::Test
     CONFIG_PATH = File.expand_path('../mise.toml', __dir__)
@@ -35,10 +36,12 @@ class MiseConfigTest < Minitest::Test
     end
 
     def test_node_and_python_environment_defaults_are_absent
-        output, error, status = config_get('env')
-        assert status.success?, "Could not inspect environment: #{error}"
-
-        # mise emits parsed TOML, so historical examples in comments do not count.
-        refute_match(/^\s*['"]?(?:NODE_ENV|PYTHON[^'"\s=]*)['"]?\s*=/, output)
+        script = 'console.log(JSON.stringify(Bun.TOML.parse(await Bun.file(process.argv[1]).text()).env ?? {}))'
+        output, error, status = Open3.capture3('bun', '-e', script, CONFIG_PATH)
+        assert status.success?, "Could not parse mise.toml: #{error}"
+        env = JSON.parse(output)
+        tables = env.is_a?(Array) ? env : [env]
+        defaults = tables.flat_map(&:keys).select { |key| key == 'NODE_ENV' || key.start_with?('PYTHON') }
+        assert_empty defaults
     end
 end
