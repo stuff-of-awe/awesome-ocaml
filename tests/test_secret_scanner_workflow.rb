@@ -5,7 +5,7 @@ require 'yaml'
 
 class SecretScannerWorkflowTest < Minitest::Test
     WORKFLOW_PATH = File.expand_path('../.github/workflows/secret-scanner.yml', __dir__)
-    SCANNER_WORKFLOW = %r{\Ahyperpolymath/standards/\.github/workflows/secret-scanner-reusable\.yml@[0-9a-f]{40}\z}
+    SCANNER_WORKFLOW = %r{\Ametadatastician/standards/\.github/workflows/secret-scanner-reusable\.yml@[0-9a-f]{40}\z}
 
     def setup
         @workflow = YAML.load_file(WORKFLOW_PATH)
